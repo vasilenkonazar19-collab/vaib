@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Автосалон Lada</title>
+<meta name="claude:search" content="Одностраничный демо-сайт автосалона Lada на русском языке. Посетитель выбирает тип кузова, смотрит модели и заполняет заявку на тест-драйв. Сине-белый дизайн с оранжевыми кнопками.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f6f8;--card:#fff;--ink:#122235;--mute:#52657a;--blue:#123f73;--on:#fff;--hot:#ff7a1a;--line:#c9d5e0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1824;--card:#172536;--ink:#eaf1f7;--mute:#9db0c4;--blue:#1b5192;--line:#2e4259}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1824;--card:#172536;--ink:#eaf1f7;--mute:#9db0c4;--blue:#1b5192;--line:#2e4259}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Golos Text",system-ui,sans-serif}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.15;margin:0 0 .5em}
+h1{font-size:clamp(2rem,8vw,4.2rem)}h2{font-size:1.6rem}h3{font-size:1.15rem}
+section,header div,footer{max-width:960px;margin:auto;padding:40px 20px}
+header{background:var(--blue);color:var(--on);border-bottom:10px solid var(--hot)}
+header div{padding-block:56px}
+button,.btn{font:600 1rem "Golos Text",sans-serif;padding:12px 20px;border-radius:6px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+.main{background:var(--hot);border-color:var(--hot);color:#1b1006}
+[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.car{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center;padding:20px 0;border-top:2px solid var(--line)}
+.car h3,.car p{margin:0}.car p{color:var(--mute)}.car button{grid-row:span 2}
+.car[hidden]{display:none}
+ul{padding-left:20px}
+form{display:grid;gap:12px;max-width:440px}
+label{display:grid;gap:4px;font-weight:600}
+input,select{font:inherit;padding:11px;border:2px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+footer{color:var(--mute);font-size:.9rem}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Lada для города и бездорожья</h1>
+<p>Выберите модель и запишитесь на тест-драйв.</p>
+<a class="btn main" href="#form">Записаться на тест-драйв</a>
+</div></header>
+<section>
+<h2>Модели</h2>
+<div class="filters">
+<button data-f="all" aria-pressed="true">Все</button>
+<button data-f="sedan" aria-pressed="false">Седаны</button>
+<button data-f="wagon" aria-pressed="false">Универсалы и фургоны</button>
+<button data-f="suv" aria-pressed="false">Внедорожники</button>
+</div>
+<div id="cars"></div>
+</section>
+<section>
+<h2>Что делаем в салоне</h2>
+<ul><li>Продажа новых автомобилей</li><li>Кредит и трейд-ин</li><li>Обслуживание и оригинальные запчасти</li></ul>
+</section>
+<section id="form">
+<h2>Тест-драйв</h2>
+<form>
+<label>Имя<input required autocomplete="name"></label>
+<label>Телефон<input type="tel" required autocomplete="tel" pattern="[\d\s()+\-]{10,}" title="Не менее 10 цифр"></label>
+<label>Модель<select id="model"></select></label>
+<button class="main">Отправить заявку</button>
+<p id="msg" role="status"></p>
+</form>
+</section>
+<footer>Демо-сайт. Адрес, телефон и условия нужно заменить на настоящие.</footer>
+<script>
+const list=[["Granta","sedan","Доступный седан на каждый день"],["Vesta","sedan","Более просторная и оснащённая модель"],["Iskra","sedan","Компактная новинка линейки"],["Largus","wagon","Вместительный, для семьи и работы"],["Niva Legend","suv","Классический полноприводный внедорожник"],["Niva Travel","suv","Полный привод и больше комфорта"]];
+const box=document.getElementById('cars'),sel=document.getElementById('model');
+list.forEach(([n,t,d])=>{
+ box.insertAdjacentHTML('beforeend',`<div class="car" data-t="${t}"><h3>Lada ${n}</h3><button data-m="${n}">Выбрать</button><p>${d}</p></div>`);
+ sel.add(new Option('Lada '+n,n));
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.f){
+  document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelectorAll('.car').forEach(c=>c.hidden=b.dataset.f!=='all'&&c.dataset.t!==b.dataset.f);
+ }
+ if(b.dataset.m){sel.value=b.dataset.m;document.getElementById('form').scrollIntoView()}
+});
+document.querySelector('form').addEventListener('submit',e=>{
+ e.preventDefault();
+ document.getElementById('msg').textContent='Это демо: заявка никуда не отправлена. Подключите обработчик формы.';
+});
+</script>
+</body>
+</html>
